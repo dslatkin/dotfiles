@@ -1,18 +1,12 @@
 {
 	"name": "Ubuntu",
-	"build": {
-		"dockerfile": "Dockerfile",
-		"args": { "VARIANT": "ubuntu-22.04" }
-	},
-
+	"image": "mcr.microsoft.com/devcontainers/base:resolute",
 	"customizations": {
 		"vscode": {
 			"extensions": [
 				"timonwong.shellcheck",
-				"tamasfe.even-better-toml",
+				"tamasfe.even-better-toml"
 			]
 		}
-	},
-
-	"remoteUser": "vscode"
+	}
 }

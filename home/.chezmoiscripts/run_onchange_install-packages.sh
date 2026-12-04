@@ -10,6 +10,7 @@ readonly global_formulae=(
 
 readonly mac_only_formulae=(
     ffmpeg
+    restic
     yt-dlp
 )
 

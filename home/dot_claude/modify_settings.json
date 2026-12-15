@@ -1,0 +1,4 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $current := .chezmoi.stdin | default "{}" | fromJsonc -}}
+{{- $managed := include "dot_claude/.settings.jsonc" | fromJsonc -}}
+{{ mergeOverwrite $current $managed | toPrettyJson -}}

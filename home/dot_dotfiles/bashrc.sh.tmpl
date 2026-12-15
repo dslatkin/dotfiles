@@ -3,12 +3,19 @@
 # https://github.com/koalaman/shellcheck/issues/2854#issuecomment-1807281415
 true
 
+if [ "$(uname -s)" = Linux ]; then
+    is_linux=true
+fi
+
 # shellcheck source=aliases.sh
 source "$HOME/.dotfiles/aliases.sh"
 
 # shellcheck source=env.sh
 source "$HOME/.dotfiles/env.sh"
 
+if [ "$is_linux" = true ]; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
+fi
 eval "$(brew shellenv bash)"
 eval "$(chezmoi completion bash)"
 eval "$(mise activate bash)"

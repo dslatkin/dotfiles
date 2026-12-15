@@ -46,7 +46,7 @@ plurality, etc.) in commits, comments, and documentation:
 
 - Do not stage nor commit changes without specifically being prompted to do so.
 - When renaming or removing a file, do not use `git mv` or `git rm` unless
-  actually intended to stage.
+  actually intending to stage.
 
 ### Commit messages
 

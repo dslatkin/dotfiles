@@ -1,4 +1,5 @@
-# Remove blank line between shell prompts
+"$schema" = 'https://starship.rs/config-schema.json'
+
 add_newline = false
 
 [aws]

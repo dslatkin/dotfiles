@@ -16,6 +16,7 @@ fi
 chezmoi_extra_options=()
 if [[ "${CODESPACES:-}" == "true" ]]; then
     # We don't get to choose where it goes on Codespace installs
+    echo "💬 Using Codespaces dotfiles directory"
     codespaces_dotfiles_dir=/workspaces/.codespaces/.persistedshare/dotfiles
     chezmoi_extra_options+=(--source "$codespaces_dotfiles_dir")
 fi
@@ -40,7 +41,7 @@ if ! command -v chezmoi >/dev/null; then
     brew install chezmoi
 fi
 
-# echo "💬 Initializing chezmoi and applying to home directory"
-# chezmoi init dslatkin/dotfiles --apply "${chezmoi_extra_options[@]}"
+echo "💬 Initializing chezmoi and applying to home directory"
+chezmoi init dslatkin/dotfiles --apply "${chezmoi_extra_options[@]}"
 
-# echo "✅ Dotfiles installed, run \"exec bash\" to get shell changes"
+echo "✅ Dotfiles installed, run \"exec bash\" to get shell changes"

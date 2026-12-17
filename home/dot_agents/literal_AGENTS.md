@@ -40,13 +40,23 @@ plurality, etc.) in commits, comments, and documentation:
     - Error, usually right before exiting non-zero:
       `echo "❌ Could not find $file" >&2`
 
-## Git practices
+## Git
 
-### Staging and committing
+### Reviewing and committing
 
-- Do not stage nor commit changes without specifically being prompted to do so.
-- When renaming or removing a file, do not use `git mv` or `git rm` unless
-  actually intending to stage.
+When working in the main worktree, leave work uncommitted until the user accepts
+it, then commit it as them. Do not use `git mv` and `git rm`.
+
+When working in a separate worktree, commit freely on a new branch with `git
+agent` in place of `git`, which sets the agent's email on commits. To show work,
+rebase onto the main worktree's branch and stage the result on the main worktree
+without starting a merge. Once the user accepts it, discard the staged copy and
+merge the branch with `--no-ff`, using plain `git` (not `git agent`) so the
+merge is attributed to them. Describe the work as a whole in the message.
+
+The user accepts work by saying so or by moving on to something new, not by
+asking for a small change or fix. Never overwrite, discard, or commit their own
+changes.
 
 ### Commit messages
 

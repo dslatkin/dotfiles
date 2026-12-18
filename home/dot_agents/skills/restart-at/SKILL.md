@@ -1,6 +1,6 @@
 ---
-name: resume-at
-description: Keep working, and set a wake-up at a clock time that restarts whatever was interrupted by then, with a background sleep the user can see and stop. Use when the user wants work that may be cut off, for example by a usage limit, picked up again at a time without pausing now ("resume-at 11:15 PM PT").
+name: restart-at
+description: Keep working, and set a wake-up at a clock time that restarts whatever was interrupted by then, with a background sleep the user can see and stop. Use when the user wants work that may be cut off, for example by a usage limit, restarted at a time without pausing now ("restart-at 11:15 PM PT").
 ---
 
 Go on working, and set a wake-up at the time the user gave with this skill that
@@ -19,7 +19,7 @@ restarts by itself whatever was interrupted before then.
    that stops the work stops it too: a plain command, never a subagent, a
    workflow, a loop or a scheduled prompt. Name or describe it so the user can
    find it where this harness lists background tasks (`/tasks` in Claude Code):
-   "Resume interrupted work at 11:15 PM PST (07:15 UTC)". If one of these is
+   "Restart interrupted work at 11:15 PM PST (07:15 UTC)". If one of these is
    already waiting, stop it and start this one. If nothing here can wake you
    when a background command ends, say that it cannot be done here.
 4. **Say** the time on their clock and in UTC, and that stopping the sleep

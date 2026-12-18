@@ -1,0 +1,7 @@
+# Set instead of `user.email`, which a repository's own config would override.
+
+[author]
+email = danielslatkin+agent@gmail.com
+
+[committer]
+email = danielslatkin+agent@gmail.com

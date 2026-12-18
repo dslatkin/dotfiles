@@ -1,0 +1,5 @@
+[user]
+email = danielslatkin@gmail.com
+
+[includeIf "gitdir:**/worktrees/agent-*"]
+path = gitconfig-personal-agent

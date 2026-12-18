@@ -2,24 +2,11 @@
 editor = nano
 
 [user]
-name = {{ .name }}
+name = Daniel Slatkin
+email = danielslatkin@gmail.com
 
 [alias]
 lg = "log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
-agent = "!f() { \
-    email=$(git config user.email) || { \
-        echo '❌ No git email is set for this repository' >&2; \
-        exit 1; \
-    }; \
-    case $email in \
-        *@gmail.com | *@ucla.edu) ;; \
-        *) echo \"❌ Cannot add +agent to $email\" >&2; exit 1 ;; \
-    esac; \
-    unset GIT_DIR; \
-    cd -- \"${GIT_PREFIX:-.}\" && \
-    email=${email%@*}+agent@${email#*@} && \
-    GIT_AUTHOR_EMAIL=$email GIT_COMMITTER_EMAIL=$email git \"$@\"; \
-}; f"
 
 # todos
 #
@@ -31,3 +18,18 @@ agent = "!f() { \
 #
 # [diff]
 #     external = difft
+
+[include]
+path = gitconfig-personal
+
+[includeIf "hasconfig:remote.*.url:https://github.com/ucla/**"]
+path = gitconfig-ucla
+
+[includeIf "hasconfig:remote.*.url:git@github.com:ucla/**"]
+path = gitconfig-ucla
+
+[includeIf "hasconfig:remote.*.url:https://github.com/uclasait/**"]
+path = gitconfig-ucla
+
+[includeIf "hasconfig:remote.*.url:git@github.com:uclasait/**"]
+path = gitconfig-ucla

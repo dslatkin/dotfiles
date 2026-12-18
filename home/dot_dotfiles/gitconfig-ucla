@@ -1,0 +1,5 @@
+[user]
+email = dslatkin@ucla.edu
+
+[includeIf "gitdir:**/worktrees/agent-*"]
+path = gitconfig-ucla-agent

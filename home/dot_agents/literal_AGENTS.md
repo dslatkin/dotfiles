@@ -44,14 +44,16 @@ plurality, etc.) in commits, comments, and documentation:
 
 ### Reviewing and committing
 
-When working in the main worktree, do not commit until explicitly asked. Do not
-use `git mv` and `git rm`.
+A linked worktree whose directory is named `agent-<topic>` is yours; the main
+worktree and any other are the user's. In the user's worktrees, do not commit
+until explicitly asked and do not use `git mv` or `git rm`.
 
-When working in a separate worktree, name its directory `agent-<topic>`, create
-a new branch, and commit freely. To show work for review, rebase onto the main
-worktree's branch and stage the result there without starting a merge. Once the
-user accepts it, discard the staged copy and merge the branch from the main
-worktree with `--no-ff`, describing the work as a whole in the merge message.
+When creating a worktree of your own, name its directory `agent-<topic>`, branch
+from the user's worktree you started in, and commit freely. To show work for
+review, rebase onto the user's branch and stage the result in their worktree
+without starting a merge. Once the user accepts it, discard the staged copy and
+merge your branch into theirs with `--no-ff`, describing the work as a whole in
+the merge message.
 
 The user accepts work by saying so or by moving on to something new, not by
 asking for a small change or fix. Never overwrite, discard, or commit their own

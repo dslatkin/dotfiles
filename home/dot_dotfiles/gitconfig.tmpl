@@ -5,6 +5,14 @@ editor = nano
 name = Daniel Slatkin
 email = danielslatkin@gmail.com
 
+[hook "check-agent-worktree"]
+event = post-checkout
+command = ~/.dotfiles/check-agent-worktree.sh
+
+[hook "check-agent-commit"]
+event = pre-commit
+command = ~/.dotfiles/check-agent-commit.sh
+
 [alias]
 lg = "log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
 

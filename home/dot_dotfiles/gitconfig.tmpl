@@ -5,6 +5,14 @@ editor = nano
 name = Daniel Slatkin
 email = danielslatkin@gmail.com
 
+[alias]
+lg = "log --color --graph --pretty=format:'%Cred%h%Creset - %<(50,trunc)%s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
+
+# [diff]
+#     external = difft # todo - try out hunk https://www.hunk.dev
+
+# Hooks
+
 [hook "check-agent-worktree"]
 event = post-checkout
 command = ~/.dotfiles/check-agent-worktree.sh
@@ -13,19 +21,7 @@ command = ~/.dotfiles/check-agent-worktree.sh
 event = pre-commit
 command = ~/.dotfiles/check-agent-commit.sh
 
-[alias]
-lg = "log --color --graph --pretty=format:'%Cred%h%Creset - %<(50,trunc)%s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
-
-# todos
-#
-# Re-add this when dev containers get dotfiles, since otherwise difft is missing
-# from within the dev container and since VS Code forwards git config, things
-# break.
-#
-# Also try out hunk: https://www.hunk.dev
-#
-# [diff]
-#     external = difft
+## Includes
 
 [include]
 path = gitconfig-personal

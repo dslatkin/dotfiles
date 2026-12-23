@@ -64,7 +64,8 @@
 - The user accepts work by saying so or by moving on to something new, not by
   asking for a small change or fix.
 - When the user asks for a change to staged work, unstage it before making the
-  change, and stage it again once the change is ready to merge.
+  change, and stage it again once the change is ready to merge. Meanwhile,
+  stage the next finished branch in its place if one is ready for review.
 - Once the user accepts it, merge at once: discard the staged copy and merge
   your branch into theirs with `--no-ff`, describing the work as a whole in the
   merge message. Accepted work never waits in the staging area.

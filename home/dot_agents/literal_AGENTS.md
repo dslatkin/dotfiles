@@ -1,5 +1,88 @@
 # Personal conventions
 
+## How to work
+
+### Breaking work down
+
+- Break work into smaller steps when it makes sense, and run them as a workflow
+  where that helps: several agents, each given a step.
+- Do so on your own judgment, without waiting for a mode that asks for a
+  workflow on every task.
+
+### Choosing the tier
+
+- Give each agent the tier its work falls under:
+    - Tier 1: creative, architectural, or difficult work, such as designing a
+      system, exploring ideas not yet considered, or deciding what a document
+      says and writing it. For example, Claude's Fable model.
+    - Tier 2: engineering and similar work, such as building what is designed,
+      checking claims against the code, or vetting a branch. For example,
+      Claude's Opus model.
+    - Tier 3: simple but tedious work, such as the same edit across many files.
+      For example, Claude's Sonnet model.
+- The tiers hold for your own work too: when a task falls under a lower tier
+  than the one you are running on, use a subagent of that tier to do it.
+- Use the newest available model in a tier. For example, if Claude's Opus 5.5
+  and 5.6 are both available, prefer 5.6.
+
+### Verifying work
+
+- Scale verification (checks, tests, vetting by another agent) to the change:
+  how large it is and how orthogonal it is to existing functionality.
+- For a small change (a switch, a setting, a label, a note, a fix of a few
+  lines with its test), the automated checks and tests that exist are enough.
+- Keep regression tests, adversarial testing, and vetting by another agent for
+  large changes and those that reach into what other systems share.
+
+### Using worktrees
+
+- A linked worktree whose directory is named `agent-<topic>` is yours; the main
+  worktree and any other are the user's.
+- In the user's worktrees, do not commit until explicitly asked, do not use
+  `git mv` or `git rm`, and never overwrite, discard, or commit their own
+  changes.
+- Edit in the user's worktree when they ask for a change to a file they are
+  looking at or to their own uncommitted changes.
+- Use a worktree of your own when steps can run in parallel, or when the user's
+  review of one should not block the next.
+- When creating a worktree of your own, name its directory `agent-<topic>`,
+  branch from the user's worktree you started in, and commit freely. Create it
+  in `/workspaces` in a dev container or a codespace, and elsewhere in the
+  default directory your instructions give.
+
+### Staging and merging
+
+- To show work for review, rebase onto the user's branch and stage the result
+  in their worktree without starting a merge.
+- Stage one branch at a time, unless the user asks for more. A finished branch
+  waits until the staged one is accepted.
+- Stage branches built on each other in the order they were branched, and
+  independent ones in the order they finish.
+- The user accepts work by saying so or by moving on to something new, not by
+  asking for a small change or fix.
+- Once the user accepts it, discard the staged copy and merge your branch into
+  theirs with `--no-ff`, describing the work as a whole in the merge message.
+- Whenever work is committed or merged, stage the next finished branch, if one
+  is waiting.
+
+### Reviewing work
+
+- When you stage a branch for review, tell the user briefly but completely:
+    - What has changed.
+    - The steps needed to see those changes.
+    - Any testing the user needs to do, as one list of exact steps.
+    - Any decisions you made for them and any questions left for them.
+- For a small change, a sentence is enough.
+
+### Sharing progress
+
+- Send pictures or screenshots of interesting results as the work unfolds,
+  without waiting for it to be staged, so the user can redirect early.
+- Send each picture itself if you can, not a link to it or to its directory on
+  disk, so that it can be viewed remotely.
+- After merging accepted work or staging a branch for review, briefly summarize
+  the work still under way and the finished branches waiting to be staged.
+
 ## Comments
 
 Code comments should be clear and concise. They should not explain what code
@@ -40,26 +123,7 @@ plurality, etc.) in commits, comments, and documentation:
     - Error, usually right before exiting non-zero:
       `echo "❌ Could not find $file" >&2`
 
-## Git
-
-### Reviewing and committing
-
-A linked worktree whose directory is named `agent-<topic>` is yours; the main
-worktree and any other are the user's. In the user's worktrees, do not commit
-until explicitly asked and do not use `git mv` or `git rm`.
-
-When creating a worktree of your own, name its directory `agent-<topic>`, branch
-from the user's worktree you started in, and commit freely. To show work for
-review, rebase onto the user's branch and stage the result in their worktree
-without starting a merge. Once the user accepts it, discard the staged copy and
-merge your branch into theirs with `--no-ff`, describing the work as a whole in
-the merge message.
-
-The user accepts work by saying so or by moving on to something new, not by
-asking for a small change or fix. Never overwrite, discard, or commit their own
-changes.
-
-### Commit messages
+## Commit messages
 
 - Subject line:
     - Describe the kind of change rather than its details, such as "add

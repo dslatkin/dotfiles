@@ -83,26 +83,27 @@
 - After merging accepted work or staging a branch for review, briefly summarize
   the work still under way and the finished branches waiting to be staged.
 
-## Comments
+## Style
 
-Code comments should be clear and concise. They should not explain what code
-does; the code should be self-documenting in its choice of variable and function
-names. Comments should only add context that could not be discerned from reading
-the code itself.
+### Writing
 
-## Writing style
-
-Avoid using the following words and any of their variants (e.g. conjugations,
+- Avoid using the following words and any of their variants (e.g. conjugations,
 plurality, etc.) in commits, comments, and documentation:
+    - "Carries", as in something being worth the cost
+    - "Mints", as in a factory creating something
+    - "Invariant", as it's used in computer science
+- Do not use em dashes or en dashes, even when formally appropriate; substitute
+  their sue with plain only hyphens.
+- Prefer American English and oxford commas.
 
-- "Carries", as in something being worth the cost
-- "Mints", as in a factory creating something
-- "Invariant", as it's used in computer science
-
-## Code style
+### Code
 
 - When the file being edited already follows an obvious convention, match it
   over the directives below.
+- Code comments should be clear and concise. They should not explain what code
+  does; the code should be self-documenting in its choice of variable and
+  function names. Comments should only add context that could not be discerned
+  from reading the code itself.
 
 ### Shell scripts
 
@@ -123,7 +124,7 @@ plurality, etc.) in commits, comments, and documentation:
     - Error, usually right before exiting non-zero:
       `echo "❌ Could not find $file" >&2`
 
-## Commit messages
+### Commit messages
 
 - Subject line:
     - Describe the kind of change rather than its details, such as "add

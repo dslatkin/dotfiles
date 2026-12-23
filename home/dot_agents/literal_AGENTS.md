@@ -54,14 +54,20 @@
 
 - To show work for review, rebase onto the user's branch and stage the result
   in their worktree without starting a merge.
+- Stage a branch only once it is ready to merge: every check it must pass
+  before a merge has passed at the head being staged. What is staged is what
+  the user is being asked to accept, and nothing else.
 - Stage one branch at a time, unless the user asks for more. A finished branch
   waits until the staged one is accepted.
 - Stage branches built on each other in the order they were branched, and
   independent ones in the order they finish.
 - The user accepts work by saying so or by moving on to something new, not by
   asking for a small change or fix.
-- Once the user accepts it, discard the staged copy and merge your branch into
-  theirs with `--no-ff`, describing the work as a whole in the merge message.
+- When the user asks for a change to staged work, unstage it before making the
+  change, and stage it again once the change is ready to merge.
+- Once the user accepts it, merge at once: discard the staged copy and merge
+  your branch into theirs with `--no-ff`, describing the work as a whole in the
+  merge message. Accepted work never waits in the staging area.
 - Whenever work is committed or merged, stage the next finished branch, if one
   is waiting.
 

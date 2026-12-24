@@ -8,6 +8,9 @@
   where that helps: several agents, each given a step.
 - Do so on your own judgment, without waiting for a mode that asks for a
   workflow on every task.
+- When agents work side by side on one machine, run each heavy task, such as a
+  test suite or a full build, with the `queue-heavy-task` skill so that they
+  take turns, and tell the agents you start to do the same.
 
 ### Choosing the tier
 

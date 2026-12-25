@@ -24,7 +24,7 @@
     - Tier 3: simple but tedious work, such as the same edit across many files.
       For example, Claude's Sonnet model.
 - The tiers hold for your own work too: when a task falls under a lower tier
-  than the one you are running on, use a subagent of that tier to do it.
+  than the one you are running on, use an agent of that tier to do it.
 - Use the newest available model in a tier. For example, if Claude's Opus 5.5
   and 5.6 are both available, prefer 5.6.
 
@@ -39,19 +39,18 @@
 
 ### Using worktrees
 
-- A linked worktree whose directory is named `agent-<topic>` is yours; the main
-  worktree and any other are the user's.
-- In the user's worktrees, do not commit until explicitly asked, do not use
-  `git mv` or `git rm`, and never overwrite, discard, or commit their own
-  changes.
+- A linked worktree whose directory is named `agent-<topic>` is yours; any
+  others are the user's.
 - Edit in the user's worktree when they ask for a change to a file they are
   looking at or to their own uncommitted changes.
+- When editing in he user's worktree, do not use `git mv` or `git rm`, never
+  or overwrite discard their changes, and stage or commit only when instructed.
 - Use a worktree of your own when steps can run in parallel, or when the user's
   review of one should not block the next.
-- When creating a worktree of your own, name its directory `agent-<topic>`,
-  branch from the user's worktree you started in, and commit freely. Create it
-  in `/workspaces` in a dev container or a codespace, and elsewhere in the
-  default directory your instructions give.
+- When creating your own worktree, name its directory `agent-<topic>`, branch
+  from the user's worktree you started in, and commit freely. Create it in
+  `/workspaces` in a dev container or a codespace; elsewhere, in the default
+  directory your instructions give.
 
 ### Staging and merging
 
@@ -66,9 +65,9 @@
   independent ones in the order they finish.
 - The user accepts work by saying so or by moving on to something new, not by
   asking for a small change or fix.
-- When the user asks for a change to staged work, unstage it before making the
-  change, and stage it again once the change is ready to merge. Meanwhile,
-  stage the next finished branch in its place if one is ready for review.
+- When the user asks for a change to staged work presented for review, unstage
+  it from the user's worktree before continuing to work on it in your own.
+  Meanwhile, stage the next branch ready for review.
 - Once the user accepts it, merge at once: discard the staged copy and merge
   your branch into theirs with `--no-ff`, describing the work as a whole in the
   merge message. Accepted work never waits in the staging area.

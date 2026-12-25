@@ -145,13 +145,13 @@
 ### Writing
 
 - Avoid using the following words and any of their variants (e.g. conjugations,
-plurality, etc.) in commits, comments, and documentation:
+  plurality, etc.) in commits, comments, and documentation:
     - "Carries", as in something being worth the cost
     - "Mints", as in a factory creating something
     - "Invariant", as it's used in computer science
-- Do not use em dashes or en dashes, even when formally appropriate; substitute
-  their sue with plain only hyphens.
-- Prefer American English and oxford commas.
+- Do not use em dashes or en dashes, even when formally appropriate; use plain
+  hyphens instead.
+- Prefer American English and Oxford commas.
 
 ### Code
 

@@ -96,10 +96,7 @@
 - A change the user asks for to a staged topic is not a direct edit: unstage
   the topic, make the change in its worktree, and rebase those built on it.
 - Once the user accepts a topic, merge at once: discard the staged copy,
-  keeping any changes of the user's own, and merge its branch into theirs with
-  `--no-ff`, describing the work as a whole in the merge message.
-- Before staging the next topic, rebase it onto the user's updated branch and
-  run the checks again before staging it for review.
+  keeping any changes of the user's own, and merge its branch into theirs with `--no-ff`, describing the work as a whole in the merge message.
 
 ### Transient topics
 

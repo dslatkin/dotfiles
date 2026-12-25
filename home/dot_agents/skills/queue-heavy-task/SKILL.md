@@ -24,13 +24,19 @@ tasks of all agents on the machine take turns and none is killed for memory.
    queue a command that queues its own steps: it would wait behind itself
    forever.
 4. **Read a kill as a kill:** a task that ends by SIGKILL or exit 137, or whose
-   worker "exited unexpectedly", ran out of memory. Run it again without
-   debugging it. A task has the machine to itself in its turn, so it can have
-   more workers than it could beside another, but give it fewer if it is killed
-   in its turn again.
+   worker "exited unexpectedly", ran out of memory, even where that shows up as
+   a failed test or a commit its hook refused. Run it again without debugging
+   it.
+5. **Cap how much the task runs at once,** such as its workers, jobs or threads,
+   from the start. The queue holds off other heavy tasks, not the lighter ones
+   every agent runs beside it, so a tool that starts a worker for every core can
+   run out of memory in its own turn. Set the cap on the queued call, e.g.
+   `VITEST_MAX_WORKERS=2 bash <this skill's directory>/queued.sh npm test`, with
+   a number that fits the machine, and lower it if the task is killed again.
 
 When you start agents that will run anything heavy, point each to this skill in
 its brief, or by message if it is already running, and name what is heavy in
-this project: a queue only some use protects no one. Give them all the same
-`HEAVY_QUEUE_DIR` if each has its own `/tmp`. Tell the user that tasks took
-turns, and how long the longest waited if any timed out.
+this project and the cap that fits the machine: a queue or a cap only some use
+protects no one. Give them all the same `HEAVY_QUEUE_DIR` if each has its own
+`/tmp`. Tell the user that tasks took turns, and how long the longest waited if
+any timed out.

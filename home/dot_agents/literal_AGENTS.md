@@ -95,6 +95,10 @@
   by asking for a small change or fix.
 - A change the user asks for to a staged topic is not a direct edit: unstage
   the topic, make the change in its worktree, and rebase those built on it.
+- Keep the next ready-for-review topic that does not wait on the staged one
+  rebased onto the user's branch with its checks passed, so it can be
+  immediately staged for review if the currently staged topic gets returned
+  for changes.
 - Once the user accepts a topic, merge at once: discard the staged copy,
   keeping any changes of the user's own, and merge its branch into theirs with
   `--no-ff`, describing the work as a whole in the merge message.
@@ -130,9 +134,9 @@
     - Any decisions you made for them and any questions left for them.
     - Any transient topic staged with it, and which files are its own.
 - After staging or merging a topic, briefly say where the others stand:
-  `staged`, `ready for review`, `transient`, `in progress`, or `blocked`. The
-  `status-report` skill tells these statuses apart exactly; use it when the
-  user asks for the whole picture.
+  `staged`, `ready for review (up next)`, `ready for review`, `transient`,
+  `in progress`, or `blocked`. The `status-report` skill tells these statuses
+  apart exactly; use it when the user asks for the whole picture.
 - A topic is blocked when it cannot go on until the user answers or does what
   only they can, not when it waits on another topic, a check, or a rebase.
   Tell the user at once what it needs.

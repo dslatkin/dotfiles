@@ -106,6 +106,9 @@
       staged topic, to take its place at once if it is returned.
 - Whenever what is staged changes, by a merge or a return, set both up again
   for it: the one that was not used is rebased anew.
+- The checks that staging waits on take the priority queue for heavy tasks
+  (`queued.sh --priority`), ahead of all other work: those of the topic to be
+  staged first, then the `next if accepted`'s, then the `next if returned`'s.
 - Once the user accepts a topic, merge at once: discard the staged copy,
   keeping any changes of the user's own, and merge its branch into theirs with
   `--no-ff`, describing the work as a whole in the merge message.

@@ -81,9 +81,10 @@
   started it.
 - Stage a topic only once it is ready for review, meaning it is finished and
   every check it must pass before a merge has passed at its head.
-- To stage it, rebase it onto the user's branch, pass those checks again if
-  its head moved, and stage the result in the user's worktree without starting
-  a merge.
+- To stage it, rebase it onto the user's branch and stage the result in the
+  user's worktree without starting a merge.
+- A rebase gives a topic a new head that no check has seen: its checks pass
+  there again before it is staged.
 - What is staged is what the user is being asked to accept, and nothing else.
   If they have staged changes of their own, let them know you are unable to
   stage the topic for review.
@@ -96,15 +97,21 @@
 - A change the user asks for to a staged topic is not a direct edit, however
   small. Unstage the topic, stage the next ready one in its place at once, make
   the change in the returned topic's worktree, then rebase those built on it.
-- Keep the next ready-for-review topic that does not wait on the staged one
-  rebased onto the user's branch with its checks passed, so that it can take
-  a returned topic's place without waiting.
+- While a topic is staged, keep two more ready-for-review topics at hand,
+  where there are two, each rebased with its checks passed where it stands,
+  so that neither staging nor merging waits on a check:
+    - The `next if accepted`: built on the staged topic, or rebased onto it,
+      to be staged at once when that is accepted.
+    - The `next if returned`: on the user's branch and not waiting on the
+      staged topic, to take its place at once if it is returned.
+- Whenever what is staged changes, by a merge or a return, set both up again
+  for it: the one that was not used is rebased anew.
 - Once the user accepts a topic, merge at once: discard the staged copy,
   keeping any changes of the user's own, and merge its branch into theirs with
   `--no-ff`, describing the work as a whole in the merge message.
-- After a merge, rebase the next topic onto the user's updated branch and run
-  its checks again, telling the user it is ready for review and only waits on
-  those checks. Stage it when they pass.
+- After a merge, stage the topic kept on the merged one: its base is now the
+  user's branch and its checks stand. With none kept, rebase the next topic
+  onto the user's updated branch and stage it as above.
 
 ### Transient topics
 
@@ -134,8 +141,9 @@
     - Any decisions you made for them and any questions left for them.
     - Any transient topic staged with it, and which files are its own.
 - After staging or merging a topic, briefly say where the others stand:
-  `staged`, `ready for review (up next)`, `ready for review`, `transient`,
-  `in progress`, or `blocked`. The `status-report` skill tells these statuses
+  `staged`, `ready for review (next if accepted)`, `ready for review (next if
+  returned)`, `ready for review`, `transient`, `in progress`, or `blocked`.
+  The `status-report` skill tells these statuses
   apart exactly; use it when the user asks for the whole picture.
 - A topic is blocked when it cannot go on until the user answers or does what
   only they can, not when it waits on another topic, a check, or a rebase.

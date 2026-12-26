@@ -93,12 +93,12 @@
   or transient. Independent topics go in the order they finish.
 - The user accepts a topic by saying so or by moving on to something new, not
   by asking for a small change or fix.
-- A change the user asks for to a staged topic is not a direct edit: unstage
-  the topic, make the change in its worktree, and rebase those built on it.
+- A change the user asks for to a staged topic is not a direct edit, however
+  small. Unstage the topic, stage the next ready one in its place at once, make
+  the change in the returned topic's worktree, then rebase those built on it.
 - Keep the next ready-for-review topic that does not wait on the staged one
-  rebased onto the user's branch with its checks passed, so it can be
-  immediately staged for review if the currently staged topic gets returned
-  for changes.
+  rebased onto the user's branch with its checks passed, so that it can take
+  a returned topic's place without waiting.
 - Once the user accepts a topic, merge at once: discard the staged copy,
   keeping any changes of the user's own, and merge its branch into theirs with
   `--no-ff`, describing the work as a whole in the merge message.

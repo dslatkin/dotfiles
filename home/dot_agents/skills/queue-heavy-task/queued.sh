@@ -5,6 +5,11 @@ set -euo pipefail
 shopt -s nullglob
 
 queue_dir="${HEAVY_QUEUE_DIR:-${TMPDIR:-/tmp}/heavy-tasks}"
+# A standard task holds off this long once the priority queue has emptied, so
+# that the next step of the same work gets in first. A task told to stop has
+# the grace to end by itself before it is killed.
+settle_seconds="${HEAVY_QUEUE_SETTLE_SECONDS:-20}"
+grace_seconds="${HEAVY_QUEUE_GRACE_SECONDS:-10}"
 
 usage() {
     echo "❌ Usage: queued.sh [--priority] [--name <name>] <command> [arguments]" >&2
@@ -103,19 +108,39 @@ wait_for() {
     done
 }
 
+# Whether a priority task waits: a ticket of that queue that is locked. One that
+# is not is left over from a task that ended, and one that is gone was cleared
+# by another task meanwhile.
+priority_waits() {
+    local ticket_file held
+    exec {queue_fd}< "$queue_dir"
+    flock "$queue_fd"
+    for ticket_file in "$priority_dir"/*; do
+        held=0
+        flock --nonblock --conflict-exit-code 75 9 2> /dev/null 9< "$ticket_file" || held=$?
+        if (( held == 75 )); then
+            exec {queue_fd}<&-
+            return 0
+        fi
+    done
+    exec {queue_fd}<&-
+    return 1
+}
+
 # A task locks a ticket of its own and waits for each ticket it found in its
 # own queue on arrival, which is what puts tasks in the order they asked. The
 # kernel drops the lock of a task that dies, so a ticket left behind holds no
 # one up. A ticket's name starts with its time of arrival, so that a listing
 # is in that order too.
 own_dir="$queue_dir/$queue"
+arrived="$(date +%s)"
 exec {queue_fd}< "$queue_dir"
 flock "$queue_fd"
 earlier_files=("$own_dir"/*)
 ticket_file="$(mktemp "$own_dir/$(date +%s%N)-XXXXXXXX")"
-exec {ticket_fd}> "$ticket_file"
+exec {ticket_fd}>> "$ticket_file"
 flock "$ticket_fd"
-printf '%s\n%s\n' "$(date +%s)" "$name" >&"$ticket_fd"
+printf '%s\n%s\n' "$arrived" "$name" >&"$ticket_fd"
 exec {queue_fd}<&-
 
 echo "💬 Waiting behind ${#earlier_files[@]} earlier tasks in the $queue queue of $queue_dir" >&2
@@ -123,14 +148,23 @@ wait_for "${earlier_files[@]}"
 
 # The two queues meet at one lock, held by whichever task runs. A standard task
 # asks for it only once the priority queue is empty, and looks again with the
-# lock in hand: a priority task that came in between goes first, and one that
-# comes later waits for this task alone.
+# lock in hand: a priority task that came in between goes first.
 exec {running_fd}> "$running_file"
-if [[ "$queue" == priority ]]; then
-    flock "$running_fd"
-else
+take_turn() {
+    local priority_files yielded
+    if [[ "$queue" == priority ]]; then
+        flock "$running_fd"
+        return
+    fi
     while true; do
+        yielded=false
+        if priority_waits; then
+            yielded=true
+        fi
         wait_for "$priority_dir"/*
+        if [[ "$yielded" == true ]]; then
+            sleep "$settle_seconds"
+        fi
         flock "$running_fd"
         priority_files=("$priority_dir"/*)
         if (( ${#priority_files[@]} == 0 )); then
@@ -139,6 +173,74 @@ else
         echo "💬 Letting ${#priority_files[@]} priority tasks go first" >&2
         flock --unlock "$running_fd"
     done
-fi
-date +%s >&"$ticket_fd"
-exec "$@"
+}
+
+# Stopped as a group, so that nothing the task started outlives it to hold
+# memory beside the next one. What is left once it has been killed is defunct,
+# where nothing reaps it, and is not waited for.
+task_pid=""
+stop_task() {
+    local tenths=0
+    if [[ -z "$task_pid" ]]; then
+        return
+    fi
+    kill -TERM -- "-$task_pid" 2> /dev/null || true
+    while kill -0 -- "-$task_pid" 2> /dev/null; do
+        if (( tenths == grace_seconds * 10 )); then
+            echo "🚧 Killing the task, which did not stop within $grace_seconds s" >&2
+            kill -KILL -- "-$task_pid" 2> /dev/null || true
+        elif (( tenths >= (grace_seconds + 5) * 10 )); then
+            break
+        fi
+        sleep 0.1
+        tenths=$(( tenths + 1 ))
+    done
+    wait "$task_pid" 2> /dev/null || true
+    task_pid=""
+}
+
+# The task runs in a process group of its own and with no standard input, which
+# a second run could not read again. A standard one is stopped as soon as a
+# priority task waits. Fails if it was stopped; otherwise `task_status` is how
+# the task ended.
+task_status=0
+run_task() {
+    set -m
+    "$@" < /dev/null &
+    task_pid=$!
+    set +m
+    trap 'stop_task; exit 143' TERM
+    trap 'stop_task; exit 130' INT
+    trap 'stop_task; exit 129' HUP
+    while kill -0 "$task_pid" 2> /dev/null; do
+        if [[ "$queue" == standard ]] && priority_waits; then
+            echo "🚧 Stopping for a priority task: the run above is void, and the task runs again from the start" >&2
+            stop_task
+            trap - TERM INT HUP
+            return 1
+        fi
+        sleep 1
+    done
+    task_status=0
+    wait "$task_pid" || task_status=$?
+    if kill -0 -- "-$task_pid" 2> /dev/null; then
+        echo "🚧 Stopping what the task left running" >&2
+        stop_task
+    fi
+    task_pid=""
+    trap - TERM INT HUP
+}
+
+# A stopped task keeps its ticket, and so its place at the head of its queue.
+while true; do
+    take_turn
+    date +%s >&"$ticket_fd"
+    if run_task "$@"; then
+        break
+    fi
+    : > "$ticket_file"
+    printf '%s\n%s\n' "$arrived" "$name" >&"$ticket_fd"
+    flock --unlock "$running_fd"
+done
+rm --force "$ticket_file"
+exit "$task_status"

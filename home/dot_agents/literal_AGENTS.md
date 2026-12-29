@@ -76,45 +76,35 @@
 
 ### Staging and merging
 
-- Only the agent the user talks to stages, merges, and reports to the user.
-  Any other agent works in the topic's worktree and reports to the agent that
-  started it.
-- Stage a topic only once it is ready for review, meaning it is finished and
-  every check it must pass before a merge has passed at its head.
-- To stage it, rebase it onto the user's branch and stage the result in the
-  user's worktree without starting a merge.
+- Only the agent the user talks to keeps the line below, stages, merges, and
+  reports to the user. Any other agent works in the topic's worktree and
+  reports to the agent that started it.
+- A topic is ready for review once it is finished and every check it must
+  pass before a merge has passed at its head.
+- Ready-for-review topics wait in one line, in the order they finish. Rebase
+  each onto the one before it, and the first onto the staged topic or, with
+  nothing staged, the user's branch, so that accepting a topic leaves the
+  checks of those behind it standing.
 - A rebase gives a topic a new head that no check has seen: its checks pass
   there again before it is staged.
+- The line's checks take the priority queue for heavy tasks
+  (`queued.sh --priority`), queued in line order by the agent that keeps the
+  line. Every other heavy task takes the standard queue.
+- Stage one topic at a time, unless the user asks for more. Whenever nothing
+  is staged, stage the first in line in the user's worktree, without starting
+  a merge.
 - What is staged is what the user is being asked to accept, and nothing else.
   If they have staged changes of their own, let them know you are unable to
   stage the topic for review.
-- Stage one topic at a time, unless the user asks for more. Whenever nothing
-  is staged, stage the next one that is ready for review.
-- A topic waits until every topic between it and the user's branch is merged
-  or transient. Independent topics go in the order they finish.
 - The user accepts a topic by saying so or by moving on to something new, not
   by asking for a small change or fix.
-- A change the user asks for to a staged topic is not a direct edit, however
-  small. Unstage the topic, stage the next ready one in its place at once, make
-  the change in the returned topic's worktree, then rebase those built on it.
-- While a topic is staged, keep two more ready-for-review topics at hand,
-  where there are two, each rebased with its checks passed where it stands,
-  so that neither staging nor merging waits on a check:
-    - The `next if accepted`: built on the staged topic, or rebased onto it,
-      to be staged at once when that is accepted.
-    - The `next if returned`: on the user's branch and not waiting on the
-      staged topic, to take its place at once if it is returned.
-- Whenever what is staged changes, by a merge or a return, set both up again
-  for it: the one that was not used is rebased anew.
-- The checks that staging waits on take the priority queue for heavy tasks
-  (`queued.sh --priority`), ahead of all other work: those of the topic to be
-  staged first, then the `next if accepted`'s, then the `next if returned`'s.
-- Once the user accepts a topic, merge at once: discard the staged copy,
+- A topic that is staged or in line no longer changes. A change the user
+  asks for to it is not a direct edit, however small, but a new topic that
+  joins the end of the line, so that no check runs again.
+- Once the user accepts a topic, merge at once: discard what is staged,
   keeping any changes of the user's own, and merge its branch into theirs with
-  `--no-ff`, describing the work as a whole in the merge message.
-- After a merge, stage the topic kept on the merged one: its base is now the
-  user's branch and its checks stand. With none kept, rebase the next topic
-  onto the user's updated branch and stage it as above.
+  `--no-ff`, describing the work as a whole in the merge message. Then stage
+  the first in line: its base is now the user's branch and its checks stand.
 
 ### Transient topics
 
@@ -127,7 +117,8 @@
   the user's branch, so that one merge brings them all in. Describe each in
   the merge message.
 - When the user's feedback calls for a change to a transient topic's code,
-  make it in that topic and rebase every topic built on it.
+  make it in that topic, unless it is staged or in line, and rebase every
+  topic built on it.
 - When a transient topic is finished, tell the user that it is transient and
   which topics are built on it. If they ask to review it by itself, treat it
   as an ordinary topic.
@@ -144,9 +135,8 @@
     - Any decisions you made for them and any questions left for them.
     - Any transient topic staged with it, and which files are its own.
 - After staging or merging a topic, briefly say where the others stand:
-  `staged`, `ready for review (next if accepted)`, `ready for review (next if
-  returned)`, `ready for review`, `transient`, `in progress`, or `blocked`.
-  The `status-report` skill tells these statuses
+  `staged`, `ready for review` with its place in line, `transient`,
+  `in progress`, or `blocked`. The `status-report` skill tells these statuses
   apart exactly; use it when the user asks for the whole picture.
 - A topic is blocked when it cannot go on until the user answers or does what
   only they can, not when it waits on another topic, a check, or a rebase.

@@ -1,6 +1,6 @@
 ---
 name: status-report
-description: Report the status of the topics under way as a Mermaid diagram of which is built on which, each marked and colored staged, ready for review with its place in line, transient, in progress, or blocked, with a list beneath saying what each change is and where it stands. Use when the user asks for a status report, a picture, a diagram, or an overview of the work under way, or how the topics, branches, or worktrees stand ("status-report", "where is everything at?").
+description: Report the status of the topics under way as a Mermaid diagram of which is built on which, each marked and colored staged, ready for review with its place in line, transient, in progress, planned, or blocked, with a list beneath saying what each change is and where it stands. Use when the user asks for a status report, a picture, a diagram, or an overview of the work under way, or how the topics, branches, or worktrees stand ("status-report", "where is everything at?").
 ---
 
 Show the user, in the reply itself, every topic of yours that is not merged
@@ -16,7 +16,9 @@ harness say now, never by the last picture or by memory.
    branch just cut, with no commits of its own yet: keep that one if an agent
    is on it or its worktree holds changes. A worktree with no branch checked
    out is no topic, unless a rebase is under way in it: then its topic is the
-   branch being rebased, which `git status` there names.
+   branch being rebased, which `git status` there names. Add each planned
+   topic: one that `git config --get-regexp '^agent-planned-topics\.'` lists
+   and that has no branch yet.
 2. **Find what each is built on now:** the topic it takes its updates from,
    which is not necessarily the one it was first cut from. That is the nearest
    listed topic whose head is its ancestor and is not yet in the user's branch,
@@ -25,8 +27,9 @@ harness say now, never by the last picture or by memory.
    it is not rebased yet, it is still built on that topic, which
    `git merge-base --fork-point <base> <branch>` often still finds. A topic
    rebased into the line is built on the one before it there, whether it needs
-   it or not.
-3. **Give each one of the five statuses,** and never a sixth:
+   it or not. A planned topic is built on the one its `base` entry names, or on
+   the user's branch once that one is merged.
+3. **Give each one of the six statuses,** and never a seventh:
     - `staged`: it is in the index of the user's worktree, awaiting their word.
       `git diff --cached --quiet <branch>` succeeds there; with an empty index
       nothing is staged, whatever your notes say.
@@ -46,10 +49,15 @@ harness say now, never by the last picture or by memory.
       an ordinary topic once the user has asked to review it by itself. When no
       topic is or will be built on it, it is `blocked` until the user says
       whether to build on it, keep it open, or discard it.
-    - `in progress`: any other topic that can go on without the user. It is
-      still being built, checked, vetted, or fixed, or a topic it is built on
-      changed and it has not been rebased and checked since. Tell whether an
-      agent is still on it from the harness's list, not from memory.
+    - `in progress`: any other started topic that can go on without the user.
+      It is still being built, checked, vetted, or fixed, or a topic it is
+      built on changed and it has not been rebased and checked since. Tell
+      whether an agent is still on it from the harness's list, not from memory.
+    - `planned`: the user agreed to it and it is not started. It has no branch
+      or worktree yet, only its entries in the git config, and waits for the
+      topic it will be built on to be ready for review or, if that is
+      transient, finished with its checks passed. One whose wait is over and
+      that is not started yet is still `planned`: say that it can start.
     - `blocked`: it cannot go on, or cannot be staged, until the user answers
       or does what only they can, such as a decision, an access, or a step on
       their machine. Waiting on another topic, a check, or a rebase is not
@@ -57,7 +65,7 @@ harness say now, never by the last picture or by memory.
       that cannot go on is `blocked`, not `transient`.
 4. **Draw the diagram** as in the example: a `flowchart TD` rooted at the
    user's branch, an arrow from each topic to those built on it, nodes and
-   arrows in the list's order. Copy the five `classDef` lines as they are, so
+   arrows in the list's order. Copy the six `classDef` lines as they are, so
    that a color means the same in every picture. A transient topic's box is
    dotted; its arrows are solid like the rest. A node's id is its topic's name
    with every character but letters and digits turned into an underscore, since
@@ -68,13 +76,14 @@ harness say now, never by the last picture or by memory.
 5. **Write the list** as in the example, flat however deep the diagram goes: a
    topic, then everything built on it, before its next sibling. Siblings go in
    the order they will be staged: the staged one, the ready ones by their place
-   in line, those in progress with the nearest to done first, then the blocked.
-   A transient one goes where the first of the topics built on it would go, or
-   with those in progress while none is built on it yet. Under each go two
-   short lines: what the change is, in plain words, and where it stands (what
-   it waits on, what is running, what is left, whether a ready one's checks
-   have passed where it stands in line, which topic a transient one will be
-   merged with, or what a blocked one needs of the user).
+   in line, those in progress with the nearest to done first, the planned, then
+   the blocked. A transient one goes where the first of the topics built on it
+   would go, or with those in progress while none is built on it yet. Under
+   each go two short lines: what the change is, in plain words, and where it
+   stands (what it waits on, what is running, what is left, whether a ready
+   one's checks have passed where it stands in line, which topic a transient
+   one will be merged with, what a planned one waits for, or what a blocked one
+   needs of the user).
 
 Send only what the example shows: the diagram, a line saying what an arrow
 means, the list, and at most a line or two for what the picture cannot say.
@@ -86,6 +95,7 @@ flowchart TD
     classDef ready fill:#2e7d32,stroke:#1b4d1f,color:#ffffff
     classDef transient fill:#eceff1,stroke:#546e7a,color:#000000,stroke-width:2px,stroke-dasharray:4 4
     classDef progress fill:#f2c230,stroke:#a67c00,color:#000000
+    classDef planned fill:#ede7f6,stroke:#5e35b1,color:#000000
     classDef blocked fill:#c62828,stroke:#8e1c1c,color:#ffffff
     main["main"]
     login_form["login-form<br/>(staged)"]:::staged
@@ -93,6 +103,7 @@ flowchart TD
     rate_limit["rate-limit<br/>(ready, #2)"]:::ready
     session_store["session-store<br/>(transient)"]:::transient
     remember_me["remember-me<br/>(in progress)"]:::progress
+    device_list["device-list<br/>(planned)"]:::planned
     sign_out["sign-out<br/>(blocked)"]:::blocked
     dark_mode["dark-mode<br/>(in progress)"]:::progress
     main --> login_form
@@ -100,6 +111,7 @@ flowchart TD
     password_reset --> rate_limit
     main --> session_store
     session_store --> remember_me
+    remember_me --> device_list
     session_store --> sign_out
     main --> dark_mode
 ```
@@ -123,6 +135,9 @@ An arrow points to a topic from what it is built on.
 - `remember-me` (in progress)
     - Keeps a user signed in for thirty days.
     - Built; fixing two findings of its vetting.
+- `device-list` (planned)
+    - Lists the devices a user is signed in on.
+    - Starts once `remember-me` is ready for review.
 - `sign-out` (blocked)
     - Signs a user out of every device at once.
     - Needs your word on whether that ends the session in use too.

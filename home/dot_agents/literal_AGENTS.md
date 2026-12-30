@@ -22,6 +22,14 @@
 - Cut the branch from the user's branch or, if the topic needs another, from
   that one: it is then built on that topic. When that topic changes, this one
   is `in progress` again until it is rebased and checked.
+- A topic that needs one not yet ready for review cannot start yet, and is
+  `planned` only once the user has agreed to it: propose it if they did not
+  ask for it. It then has no branch or worktree, only
+  `agent-planned-topics.<topic>.base`, naming that one, and
+  `agent-planned-topics.<topic>.summary` in the repository's git config. When
+  that one is ready for review or, if it is transient, finished with its
+  checks passed, start the topic and remove both entries: the config lists no
+  topic that is in progress.
 
 ### Breaking work down
 
@@ -136,8 +144,9 @@
     - Any transient topic staged with it, and which files are its own.
 - After staging or merging a topic, briefly say where the others stand:
   `staged`, `ready for review` with its place in line, `transient`,
-  `in progress`, or `blocked`. The `status-report` skill tells these statuses
-  apart exactly; use it when the user asks for the whole picture.
+  `in progress`, `planned`, or `blocked`. The `status-report` skill tells
+  these statuses apart exactly; use it when the user asks for the whole
+  picture.
 - A topic is blocked when it cannot go on until the user answers or does what
   only they can, not when it waits on another topic, a check, or a rebase.
   Tell the user at once what it needs.

@@ -202,11 +202,12 @@ stop_task() {
 # The task runs in a process group of its own and with no standard input, which
 # a second run could not read again. A standard one is stopped as soon as a
 # priority task waits. Fails if it was stopped; otherwise `task_status` is how
-# the task ended.
+# the task ended. `HEAVY_TASK_QUEUE` tells the task that a queue holds it, for
+# tooling that refuses to run a heavy task outside one.
 task_status=0
 run_task() {
     set -m
-    "$@" < /dev/null &
+    HEAVY_TASK_QUEUE=1 "$@" < /dev/null &
     task_pid=$!
     set +m
     trap 'stop_task; exit 143' TERM

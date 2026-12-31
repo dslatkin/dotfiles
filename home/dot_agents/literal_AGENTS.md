@@ -138,11 +138,11 @@
 
 - When you stage a topic for review, tell the user briefly but completely, or in
   a sentence for a small change:
+    - Any transient topic staged with it.
     - What has changed.
     - The steps needed to see those changes.
     - Any testing the user needs to do, as one list of exact steps.
     - Any decisions you made for them and any questions left for them.
-    - Any transient topic staged with it, and which files are its own.
 - After staging or merging a topic, briefly say where the others stand:
   `staged`, `ready for review` with its place in line, `transient`,
   `in progress`, `planned`, or `blocked`. The `status-report` skill tells

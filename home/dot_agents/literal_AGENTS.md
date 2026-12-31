@@ -27,9 +27,9 @@
   ask for it. It then has no branch or worktree, only
   `agent-planned-topics.<topic>.base`, naming that one, and
   `agent-planned-topics.<topic>.summary` in the repository's git config. When
-  that one is ready for review or, if it is transient, finished with its
-  checks passed, start the topic and remove both entries: the config lists no
-  topic that is in progress.
+  that one is ready for review or, if it is transient or pre-approved,
+  finished with its checks passed, start the topic and remove both entries:
+  the config lists no topic that is in progress.
 
 ### Breaking work down
 
@@ -134,6 +134,21 @@
 - If no topic is or will be built on it, ask the user whether to build on it,
   keep it open for future work, or discard it.
 
+### Pre-approved topics
+
+- A topic is pre-approved, finished or not, when the user has said that it
+  needs no review of theirs. Only their own words make it so, never
+  its size or your judgment of it.
+- Record what they approved, in their words, as
+  `agent-pre-approved-topics.<topic>.scope` in the repository's git config.
+  Remove the entry when the topic is merged or becomes an ordinary one.
+- Build, verify, and check it, and have it wait in line, like any topic, but
+  never stage it: whenever nothing is staged and it is first in line, its
+  checks passed there, merge it at once with `--no-ff` and go on to the next.
+- The approval covers the scope the user described, and nothing more. If the
+  work comes to more than that, or to a decision that is theirs, it is an
+  ordinary topic from then on: tell them, and stage it in its turn.
+
 ### Reporting
 
 - When you stage a topic for review, tell the user briefly but completely, or in
@@ -143,11 +158,15 @@
     - The steps needed to see those changes.
     - Any testing the user needs to do, as one list of exact steps.
     - Any decisions you made for them and any questions left for them.
+- Nothing reaches the user's branch without their being told. When you merge
+  a pre-approved topic, say so in the same reply, in a line: that it was
+  pre-approved and what it changed. When a merge brings in a transient topic,
+  name it with the topic it came in with.
 - After staging or merging a topic, briefly say where the others stand:
   `staged`, `ready for review` with its place in line, `transient`,
-  `in progress`, `planned`, or `blocked`. The `status-report` skill tells
-  these statuses apart exactly; use it when the user asks for the whole
-  picture.
+  `pre-approved`, `in progress`, `planned`, or `blocked`. The `status-report`
+  skill tells these statuses apart exactly; use it when the user asks for the
+  whole picture.
 - A topic is blocked when it cannot go on until the user answers or does what
   only they can, not when it waits on another topic, a check, or a rebase.
   Tell the user at once what it needs.

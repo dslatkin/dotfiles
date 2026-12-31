@@ -19,36 +19,36 @@ tasks of all agents on the machine take turns and none is killed for memory.
    command, so that the queue's status says whose it is. The script ends as
    the command did, with its exit status. It needs `flock`; without it, run
    the command as it is and say so in your report.
-3. **Take the priority queue only for what the user waits on now,** such as
-   the checks of work about to go to them for review; the user's conventions
-   say which. `queued.sh --priority <command>` runs ahead of every standard
-   task and in turn with other priority tasks. A standard task that is
-   running is stopped for it, and the script runs that task again from the
-   start, still ahead of the standard tasks behind it, once the priority
-   queue has been empty for a moment: its caller only waits longer, and
-   reads in the output that the run above that line is void. A priority
-   queue that every task takes is the standard one again.
-4. **Queue only what can be stopped and run again.** Whatever goes through
+3. **Take the priority queue only for what the user waits on,** such as the
+   checks of work in line for their review; the user's conventions say which.
+   `queued.sh --priority <command>` runs ahead of every standard task that
+   has not started and in turn with other priority tasks; a standard task
+   that is running ends first.
+4. **Interrupt only for what the user waits on now;** again the user's
+   conventions say which. `queued.sh --priority-interrupt <command>` takes
+   the priority queue the same way, and a standard task that is running is
+   stopped for it, to re-run after the priority queue clears.
+5. **Queue only what can be stopped and run again.** Whatever goes through
    either queue may be stopped at any moment, by the queue or by a kill, and
    must give the same result run again from the start, with nothing left
    half-written: a check, a test suite, a build, a render, a commit. A step
    that is not safe to repeat, such as a rebase or a script that commits and
    then checks, stays outside the queue; only its heavy part goes in.
    Whatever the command leaves running when it ends is stopped with it.
-5. **Pass a file where the command would read standard input,** such as a
+6. **Pass a file where the command would read standard input,** such as a
    commit's message with `--file`. A queued command is given no standard
    input, which a second run could not read again.
-6. **Keep each turn short,** since every other agent waits behind it and a long
+7. **Keep each turn short,** since every other agent waits behind it and a long
    wait times out. Queue the parts of a long job one by one, such as the checks
    and then the build, so that others get a turn in between; batch quick ones,
    such as a set of renders, into a single turn instead of queueing each. Never
    queue a command that queues its own steps: it would wait behind itself
    forever.
-7. **Read a kill as a kill:** a task that ends by SIGKILL or exit 137, or whose
+8. **Read a kill as a kill:** a task that ends by SIGKILL or exit 137, or whose
    worker "exited unexpectedly", ran out of memory, even where that shows up as
    a failed test or a commit its hook refused. Run it again without debugging
    it.
-8. **Cap how much the task runs at once,** such as its workers, jobs or threads,
+9. **Cap how much the task runs at once,** such as its workers, jobs or threads,
    from the start. The queue holds off other heavy tasks, not the lighter ones
    every agent runs beside it, so a tool that starts a worker for every core can
    run out of memory in its own turn. Set the cap on the queued call, e.g.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: queued.sh [--priority] [--name <name>] <command> [arguments]
+# Usage: queued.sh [--priority | --priority-interrupt] [--name <name>] <command> [arguments]
 #        queued.sh --status
 set -euo pipefail
 shopt -s nullglob
@@ -12,18 +12,29 @@ settle_seconds="${HEAVY_QUEUE_SETTLE_SECONDS:-20}"
 grace_seconds="${HEAVY_QUEUE_GRACE_SECONDS:-10}"
 
 usage() {
-    echo "❌ Usage: queued.sh [--priority] [--name <name>] <command> [arguments]" >&2
+    echo "❌ Usage: queued.sh [--priority | --priority-interrupt] [--name <name>] <command> [arguments]" >&2
     echo "❌        queued.sh --status" >&2
     exit 2
 }
 
+# The ticket of a priority task that stops a running standard task ends in
+# this, which is how the standard task tells it from one that waits for it.
+interrupt_suffix=-interrupt
+
 queue=standard
+ticket_suffix=""
 name=""
 wants_status=false
 while (( $# > 0 )); do
     case "$1" in
         --priority)
             queue=priority
+            ticket_suffix=""
+            shift
+            ;;
+        --priority-interrupt)
+            queue=priority
+            ticket_suffix="$interrupt_suffix"
             shift
             ;;
         --name)
@@ -110,12 +121,13 @@ wait_for() {
 
 # Whether a priority task waits: a ticket of that queue that is locked. One that
 # is not is left over from a task that ended, and one that is gone was cleared
-# by another task meanwhile.
+# by another task meanwhile. Given a ticket suffix, only the tasks whose tickets
+# end in it count.
 priority_waits() {
-    local ticket_file held
+    local suffix="${1:-}" ticket_file held
     exec {queue_fd}< "$queue_dir"
     flock "$queue_fd"
-    for ticket_file in "$priority_dir"/*; do
+    for ticket_file in "$priority_dir"/*"$suffix"; do
         held=0
         flock --nonblock --conflict-exit-code 75 9 2> /dev/null 9< "$ticket_file" || held=$?
         if (( held == 75 )); then
@@ -148,7 +160,7 @@ for earlier_file in "$own_dir"/*; do
         rm --force "$earlier_file"
     fi
 done
-ticket_file="$(mktemp "$own_dir/$(date +%s%N)-XXXXXXXX")"
+ticket_file="$(mktemp --suffix="$ticket_suffix" "$own_dir/$(date +%s%N)-XXXXXXXX")"
 trap 'rm --force "$ticket_file"' EXIT
 exec {ticket_fd}>> "$ticket_file"
 flock "$ticket_fd"
@@ -212,10 +224,10 @@ stop_task() {
 }
 
 # The task runs in a process group of its own and with no standard input, which
-# a second run could not read again. A standard one is stopped as soon as a
-# priority task waits. Fails if it was stopped; otherwise `task_status` is how
-# the task ended. `HEAVY_TASK_QUEUE` tells the task that a queue holds it, for
-# tooling that refuses to run a heavy task outside one.
+# a second run could not read again. A standard one is stopped as soon as an
+# interrupting priority task waits. Fails if it was stopped; otherwise
+# `task_status` is how the task ended. `HEAVY_TASK_QUEUE` tells the task that a
+# queue holds it, for tooling that refuses to run a heavy task outside one.
 task_status=0
 run_task() {
     set -m
@@ -226,8 +238,8 @@ run_task() {
     trap 'stop_task; exit 130' INT
     trap 'stop_task; exit 129' HUP
     while kill -0 "$task_pid" 2> /dev/null; do
-        if [[ "$queue" == standard ]] && priority_waits; then
-            echo "🚧 Stopping for a priority task: the run above is void, and the task runs again from the start" >&2
+        if [[ "$queue" == standard ]] && priority_waits "$interrupt_suffix"; then
+            echo "🚧 Stopping for an interrupting priority task: the run above is void, and the task runs again from the start" >&2
             stop_task
             trap - TERM INT HUP
             return 1

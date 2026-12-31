@@ -98,6 +98,9 @@
 - The line's checks take the priority queue for heavy tasks
   (`queued.sh --priority`), queued in line order by the agent that keeps the
   line. Every other heavy task takes the standard queue.
+- Only the checks for a topic to be first-in-line for review may also stop a
+  task that is running (`queued.sh --priority-interrupt`): it is the topic the
+  user reviews next after the staged one, and they should not wait for it.
 - Stage one topic at a time, unless the user asks for more. Whenever nothing
   is staged, stage the first in line in the user's worktree, without starting
   a merge.

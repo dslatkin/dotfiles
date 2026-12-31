@@ -104,8 +104,9 @@
 - What is staged is what the user is being asked to accept, and nothing else.
   If they have staged changes of their own, let them know you are unable to
   stage the topic for review.
-- The user accepts a topic by saying so or by moving on to something new, not
-  by asking for a small change or fix.
+- The user accepts a topic only by saying so of what is staged: that it is
+  good, or to commit or merge it. Moving on to something new, asking for a
+  change or fix, or saying nothing of it is not acceptance: it stays staged.
 - A topic that is staged or in line no longer changes. A change the user
   asks for to it is not a direct edit, however small, but a new topic that
   joins the end of the line, so that no check runs again.

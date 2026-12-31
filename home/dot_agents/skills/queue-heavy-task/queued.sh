@@ -128,16 +128,28 @@ priority_waits() {
 }
 
 # A task locks a ticket of its own and waits for each ticket it found in its
-# own queue on arrival, which is what puts tasks in the order they asked. The
-# kernel drops the lock of a task that dies, so a ticket left behind holds no
-# one up. A ticket's name starts with its time of arrival, so that a listing
-# is in that order too.
+# own queue on arrival, which is what puts tasks in the order they asked. A
+# task that ends takes its ticket with it, however it ends. One that is killed
+# cannot, but the kernel drops its lock, so its ticket holds no one up: with
+# the queue locked every waiting task holds its ticket, and one that is not
+# held is cleared and not counted. A ticket's name starts with its time of
+# arrival, so that a listing is in that order too.
 own_dir="$queue_dir/$queue"
 arrived="$(date +%s)"
 exec {queue_fd}< "$queue_dir"
 flock "$queue_fd"
-earlier_files=("$own_dir"/*)
+earlier_files=()
+for earlier_file in "$own_dir"/*; do
+    held=0
+    flock --nonblock --conflict-exit-code 75 9 2> /dev/null 9< "$earlier_file" || held=$?
+    if (( held == 75 )); then
+        earlier_files+=("$earlier_file")
+    else
+        rm --force "$earlier_file"
+    fi
+done
 ticket_file="$(mktemp "$own_dir/$(date +%s%N)-XXXXXXXX")"
+trap 'rm --force "$ticket_file"' EXIT
 exec {ticket_fd}>> "$ticket_file"
 flock "$ticket_fd"
 printf '%s\n%s\n' "$arrived" "$name" >&"$ticket_fd"
@@ -243,5 +255,4 @@ while true; do
     printf '%s\n%s\n' "$arrived" "$name" >&"$ticket_fd"
     flock --unlock "$running_fd"
 done
-rm --force "$ticket_file"
 exit "$task_status"
